@@ -3,12 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#0b0f1a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <title>Тревога · Самара</title>
-<link rel="stylesheet" href="vendor/leaflet.css?v=3" />
-<script src="vendor/leaflet.js?v=3"></script>
+<link rel="stylesheet" href="vendor/leaflet.css?v=4" />
+<script src="vendor/leaflet.js?v=4"></script>
 <style>
   /* ---------- theme variables ---------- */
   :root{
@@ -78,6 +81,7 @@
   .brand .txt{line-height:1.15;}
   .brand h1{font-size:16px; font-weight:800; letter-spacing:.2px;}
   .brand .sub{font-size:11px; color:var(--muted); margin-top:2px; font-weight:500;}
+  #verBadge{display:inline-block; background:var(--accent); color:#fff; font-weight:800; font-size:9px; padding:1px 6px; border-radius:20px; letter-spacing:.4px; vertical-align:1px; box-shadow:0 0 8px var(--glow);}
   .chip{
     display:flex; align-items:center; gap:11px; position:relative; overflow:hidden;
     backdrop-filter:blur(20px) saturate(140%); background:var(--panel);
@@ -269,7 +273,7 @@
     </div>
     <div>
       <h1>Тревога · Самара</h1>
-      <div class="sub">карта районов в реальном времени</div>
+      <div class="sub">карта районов в реальном времени · <span id="verBadge">v4</span></div>
     </div>
   </div>
 
@@ -332,7 +336,7 @@
         <span class="lbl">БПЛА / дроны</span><span class="val r" id="droneCount">0</span>
       </div>
       <div class="lgrow">
-        <div class="ic" style="background:rgba(251,191,36,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2h2v3h-2z"/><path d="M8 5h8v2H8z"/><path d="M9 7l1 11a2 2 0 0 0 4 0l1-11"/><path d="M10.5 20h3M10 22h4"/></svg></div>
+        <div class="ic" style="background:rgba(251,191,36,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2h2v4h-2z"/><path d="M8 5h8v2H8z"/><path d="M9 7l1 11a2 2 0 0 0 4 0l1-11"/><path d="M10.5 20h3M10 22h4"/></svg></div>
         <span class="lbl">Ракеты</span><span class="val a" id="missileCount">0</span>
       </div>
       <div class="lgrow">
@@ -376,7 +380,7 @@
 
 <div id="toast"></div>
 
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
@@ -416,7 +420,7 @@ function droneIcon(){
   return L.divIcon({className:'', html:`
   <svg width="30" height="30" viewBox="0 0 24 24" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))">
     <g fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 10.5l3-3M12 10.5l-3-3M12 10.5v3" opacity=".5"/>
+      <path d="M12 10.5l3-3M12 10.5l-3-3M12 10.5v4" opacity=".5"/>
       <path d="M12 3.5l2.2 2.2a3 3 0 0 1 0 4.2L12 12l-2.2-2.1a3 3 0 0 1 0-4.2z" fill="rgba(239,68,68,.25)"/>
       <circle cx="12" cy="6.5" r="1.6" fill="#ef4444"/>
       <path d="M6.5 15.5h3M14.5 15.5h3" stroke-width="1.6"/>
@@ -430,7 +434,7 @@ function missileIcon(){
   return L.divIcon({className:'', html:`
   <svg width="28" height="32" viewBox="0 0 24 24" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))">
     <g fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 2h2v3h-2z" fill="rgba(251,191,36,.25)"/>
+      <path d="M11 2h2v4h-2z" fill="rgba(251,191,36,.25)"/>
       <path d="M8 5h8v2h-8z"/>
       <path d="M9 7l1 11a2 2 0 0 0 4 0l1-11" fill="rgba(251,191,36,.15)"/>
       <path d="M10.5 20h3M10 22h4"/>
