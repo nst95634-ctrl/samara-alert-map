@@ -34,6 +34,7 @@
     background:var(--bg); color:var(--text); overflow:hidden; transition:background .4s, color .4s;
   }
   #map{position:absolute; inset:0; z-index:0; background:var(--mapbg);}
+  body.no-tiles #map{background:radial-gradient(circle at 50% 40%, #16324f, #0b0f1a 75%);}
   /* Leaflet tune */
   .leaflet-container{font-family:inherit; background:var(--mapbg);}
   .leaflet-tile{filter:var(--tilefilter);}
@@ -328,7 +329,25 @@ function toast(msg){
 
 /* ================= map ================= */
 const map = L.map('map',{zoomControl:true, attributionControl:true}).setView([53.195,50.13],11);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18, attribution:'© OpenStreetMap'}).addTo(map);
+
+/* Источники тайлов с авто-переключением, если текущий не грузится */
+const TILE_PROVIDERS = [
+  { name:'OpenStreetMap', url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', opt:{maxZoom:19, subdomains:'abc'} },
+  { name:'Carto',        url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', opt:{maxZoom:20, subdomains:'abcd'} },
+  { name:'Esri',         url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opt:{maxZoom:19} }
+];
+let tileProviderIdx=0, tileErrors=0, tileLayer=null;
+function addTiles(){
+  if(tileProviderIdx>=TILE_PROVIDERS.length){ document.body.classList.add('no-tiles'); return; }
+  const p=TILE_PROVIDERS[tileProviderIdx];
+  tileLayer=L.tileLayer(p.url, Object.assign({attribution:'© '+p.name}, p.opt)).addTo(map);
+  tileErrors=0;
+  tileLayer.on('tileerror', ()=>{ tileErrors++; if(tileErrors>6){ abortTiles(); } });
+}
+function abortTiles(){
+  if(tileLayer){ try{ map.removeLayer(tileLayer); }catch(e){} }
+  tileProviderIdx++; addTiles();
+}
 
 const districts = SAMARA_DISTRICTS.features;
 const state = {drones:0, missiles:0, alarm:false, districtThreat:{}, prevAlarm:false};
@@ -363,7 +382,7 @@ function missileIcon(){
 
 /* ---------- draw districts ---------- */
 const featureLayer = L.geoJSON(SAMARA_DISTRICTS,{
-  style:()=>({ color:'#ffffff', weight:1.6, opacity:.9, fillColor:'#1a2337', fillOpacity:.55 }),
+  style:()=>({ color:'#ffffff', weight:2, opacity:1, fillColor:'#274a7a', fillOpacity:.6 }),
   onEachFeature:(f,layer)=>{
     layer.bindTooltip(`<div class="dtip">${f.properties.name}</div>`,{sticky:true});
     layer.on('click',()=>map.fitBounds(layer.getBounds()));
@@ -376,7 +395,7 @@ const threatLayer=L.layerGroup().addTo(map);
 function applyState(){
   featureLayer.setStyle(f=> f._t ?
     { fillColor:'#b91c1c', fillOpacity:.62, color:'#ef4444', weight:2, opacity:.95 } :
-    { fillColor:'#1a2337', fillOpacity:.55, color:'#ffffff', weight:1.6, opacity:.9 });
+    { fillColor:'#274a7a', fillOpacity:.6, color:'#ffffff', weight:2, opacity:1 });
   const chip=$('chip'); chip.classList.toggle('alarm', state.alarm);
   $('chipText').textContent = state.alarm ? 'ТРЕВОГА' : 'Спокойно';
   let calm=0;
@@ -557,6 +576,7 @@ districts.forEach(d=>{
   $('dlist').appendChild(row);
 });
 
+addTiles(); // запуск загрузки тайлов с авто-переключением
 setTheme(localStorage.getItem('sam-theme')||'dark');
 applyState(); updateThreatMarkers(); loadChart();
 fetchStatus();
