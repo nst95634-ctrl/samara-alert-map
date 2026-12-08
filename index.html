@@ -282,7 +282,7 @@
     </div>
     <div>
       <h1>Тревога · Самара</h1>
-      <div class="sub">карта районов в реальном времени · <span id="verBadge">v5</span></div>
+      <div class="sub">карта районов в реальном времени · <span id="verBadge">v6</span></div>
     </div>
   </div>
 
@@ -295,6 +295,18 @@
   </div>
 
   <div class="spacer"></div>
+
+  <button class="iconBtn" id="locBtn" title="Показать меня на карте">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
+    </svg>
+  </button>
+
+  <button class="iconBtn" id="shelterBtn" title="Показать / скрыть укрытия">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 11 12 4l9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/>
+    </svg>
+  </button>
 
   <button class="iconBtn" id="soundBtn" title="Звук сирены при тревоге">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -345,8 +357,12 @@
         <span class="lbl">БПЛА / дроны</span><span class="val r" id="droneCount">0</span>
       </div>
       <div class="lgrow">
-        <div class="ic" style="background:rgba(251,191,36,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2h2v5h-2z"/><path d="M8 5h8v2H8z"/><path d="M9 7l1 11a2 2 0 0 0 4 0l1-11"/><path d="M10.5 20h3M10 22h4"/></svg></div>
+        <div class="ic" style="background:rgba(251,191,36,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2h2v6h-2z"/><path d="M8 5h8v2H8z"/><path d="M9 7l1 11a2 2 0 0 0 4 0l1-11"/><path d="M10.5 20h3M10 22h4"/></svg></div>
         <span class="lbl">Ракеты</span><span class="val a" id="missileCount">0</span>
+      </div>
+      <div class="lgrow">
+        <div class="ic" style="background:rgba(63,208,248,.18)"><svg viewBox="0 0 24 24" fill="none" stroke="#3fd0f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg></div>
+        <span class="lbl">Укрытия</span><span class="val m" id="shelterCount">—</span>
       </div>
       <div class="lgrow">
         <div class="ic" style="background:rgba(255,255,255,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18"/><path d="M6 9l6-6 6 6"/></svg></div>
@@ -390,6 +406,7 @@
 <div id="toast"></div>
 
 <script src="data.js?v=5"></script>
+<script src="shelters.js?v=5"></script>
 <script>
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
@@ -429,7 +446,7 @@ function droneIcon(){
   return L.divIcon({className:'', html:`
   <svg width="30" height="30" viewBox="0 0 24 24" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))">
     <g fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 10.5l3-3M12 10.5l-3-3M12 10.5v5" opacity=".5"/>
+      <path d="M12 10.5l3-3M12 10.5l-3-3M12 10.5v6" opacity=".5"/>
       <path d="M12 3.5l2.2 2.2a3 3 0 0 1 0 4.2L12 12l-2.2-2.1a3 3 0 0 1 0-4.2z" fill="rgba(239,68,68,.25)"/>
       <circle cx="12" cy="6.5" r="1.6" fill="#ef4444"/>
       <path d="M6.5 15.5h3M14.5 15.5h3" stroke-width="1.6"/>
@@ -443,7 +460,7 @@ function missileIcon(){
   return L.divIcon({className:'', html:`
   <svg width="28" height="32" viewBox="0 0 24 24" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))">
     <g fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 2h2v5h-2z" fill="rgba(251,191,36,.25)"/>
+      <path d="M11 2h2v6h-2z" fill="rgba(251,191,36,.25)"/>
       <path d="M8 5h8v2h-8z"/>
       <path d="M9 7l1 11a2 2 0 0 0 4 0l1-11" fill="rgba(251,191,36,.15)"/>
       <path d="M10.5 20h3M10 22h4"/>
@@ -541,6 +558,65 @@ $('soundBtn').addEventListener('click',()=>{
 /* ================= theme ================= */
 function setTheme(t){ document.body.dataset.theme=t; $('sunIcon').style.display=(t==='dark')?'block':'none'; $('moonIcon').style.display=(t==='dark')?'none':'block'; localStorage.setItem('sam-theme',t); drawChartIfReady(); }
 $('themeBtn').addEventListener('click',()=> setTheme(document.body.dataset.theme==='dark'?'light':'dark'));
+
+/* ================= geolocation ================= */
+let userMarker=null, userCircle=null;
+function addUserMarker(lat,lon,acc){
+  if(userMarker) map.removeLayer(userMarker);
+  if(userCircle) map.removeLayer(userCircle);
+  userCircle=L.circle([lat,lon],{radius:acc||50, color:'#3fd0f8', weight:1.5, fillColor:'#3fd0f8', fillOpacity:.12}).addTo(map);
+  userMarker=L.marker([lat,lon],{
+    icon:L.divIcon({className:'', html:`
+      <div style="position:relative;width:34px;height:34px">
+        <div style="position:absolute;inset:3px;border-radius:50%;background:#3fd0f8;box-shadow:0 0 0 3px rgba(63,208,248,.35),0 2px 8px rgba(0,0,0,.4)"></div>
+        <div style="position:absolute;inset:0;border-radius:50%;border:2px solid #3fd0f8;animation:userPulse 2s ease-out infinite"></div>
+      </div>`, iconSize:[34,34], iconAnchor:[17,17]})
+  }).addTo(map);
+  map.setView([lat,lon], Math.max(map.getZoom(),13));
+}
+const userPulseStyle=document.createElement('style');
+userPulseStyle.textContent='@keyframes userPulse{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.2);opacity:0}}';
+document.head.appendChild(userPulseStyle);
+$('locBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){ toast('Геолокация не поддерживается'); return; }
+  $('locBtn').classList.add('active');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{ $('locBtn').classList.remove('active'); addUserMarker(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy); toast('Вы здесь'); },
+    err=>{ $('locBtn').classList.remove('active'); toast('Не удалось определить местоположение'); console.warn(err); },
+    {enableHighAccuracy:true, timeout:12000, maximumAge:30000}
+  );
+});
+
+/* ================= shelters ================= */
+const shelterLayer=L.layerGroup().addTo(map);
+let sheltersVisible=false;
+function shelterIcon(){
+  return L.divIcon({className:'', html:`
+  <svg width="26" height="26" viewBox="0 0 24 24" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))">
+    <g fill="none" stroke="#3fd0f8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 11 12 4l9 7" fill="rgba(63,208,248,.18)"/>
+      <path d="M5 9.5V20h14V9.5"/>
+      <path d="M9 20v-6h6v6"/>
+    </g>
+  </svg>`, iconSize:[26,26], iconAnchor:[13,18]});
+}
+function renderShelters(){
+  shelterLayer.clearLayers();
+  if(!sheltersVisible) return;
+  (typeof SAMARA_SHELTERS!=='undefined'?SAMARA_SHELTERS:[]).forEach(s=>{
+    L.marker([s.lat,s.lon],{icon:shelterIcon()})
+      .addTo(shelterLayer)
+      .bindTooltip(`<div class="dtip">Укрытие<div class="sub">${s.address}</div></div>`,{sticky:true});
+  });
+}
+$('shelterBtn').addEventListener('click',()=>{
+  sheltersVisible=!sheltersVisible;
+  $('shelterBtn').classList.toggle('active', sheltersVisible);
+  if(sheltersVisible && typeof SAMARA_SHELTERS!=='undefined'){
+    $('shelterCount').textContent=SAMARA_SHELTERS.length;
+  }
+  renderShelters();
+});
 
 /* ================= chart ================= */
 let chartData=null;
